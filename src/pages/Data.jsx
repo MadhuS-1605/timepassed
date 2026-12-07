@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "@mui/material/styles";
+import { Capacitor } from "@capacitor/core";
 import {
   Download,
   Upload,
@@ -16,9 +17,13 @@ import { useThemeMode } from "@/theme/ThemeProvider";
 import useAuth from "@/hooks/useAuth";
 import useEntitlement from "@/hooks/useEntitlement";
 import { pushSync, pullSync, lastSyncAt } from "@/lib/cloudSync";
+import { supabase } from "@/lib/supabase";
 import { startProCheckout } from "@/lib/razorpay";
 import { startStripeCheckout } from "@/lib/stripe";
 import { startCryptoCheckout } from "@/lib/crypto";
+
+// ponytail: App Store 3.1.1 forbids non-IAP checkout for digital unlocks; add StoreKit IAP if iOS needs to sell Pro.
+const IS_IOS = Capacitor.getPlatform() === "ios";
 import {
   exportBackup,
   importBackupFile,
@@ -112,6 +117,22 @@ export default function Data() {
       flash("Backed up to the cloud.");
     } catch (e) {
       flash(e.message || "Sync failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const doDeleteAccount = async () => {
+    if (!window.confirm("Delete your account? This permanently deletes your account and cloud backup. Data on this device is kept.")) return;
+    setBusy(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("delete-account", { method: "POST" });
+      if (error || !data?.ok) throw new Error(data?.error || error?.message || "Delete failed.");
+      localStorage.removeItem("last_sync");
+      await signOut();
+      flash("Account deleted.");
+    } catch (e) {
+      flash(e.message || "Delete failed.");
     } finally {
       setBusy(false);
     }
@@ -247,7 +268,7 @@ export default function Data() {
                 : " Your free trial has ended."}
             </div>
           )}
-          {!isPro && configured && user && !cryptoRequest && (
+          {!isPro && !IS_IOS && configured && user && !cryptoRequest && (
             <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", justifyContent: "center" }}>
               <button onClick={doUpgrade} disabled={busy} style={btn(accentColor, true)}>
                 <Crown size={16} /> Pay with Razorpay
@@ -324,6 +345,9 @@ export default function Data() {
                     <CloudDownload size={16} /> Restore from cloud
                   </button>
                 </div>
+                <button onClick={doDeleteAccount} disabled={busy} style={{ ...btn("#d32f2f", false), border: "none", fontSize: "0.8rem" }}>
+                  Delete account
+                </button>
               </>
             )}
           </div>
