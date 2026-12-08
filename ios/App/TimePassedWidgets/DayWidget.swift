@@ -82,10 +82,12 @@ struct DayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: DayProvider()) { entry in
             DayWidgetView(entry: entry)
+                .containerBackground(for: .widget) { WidgetBackground() }
         }
         .configurationDisplayName("Today")
         .description("24-hour day progress at a glance.")
         .supportedFamilies([.systemSmall, .systemMedium])
         .containerBackgroundRemovable(false)
+        .contentMarginsDisabled()
     }
 }

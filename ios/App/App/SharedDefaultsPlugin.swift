@@ -1,5 +1,6 @@
 import Foundation
 import Capacitor
+import WidgetKit
 
 /**
  * Mirrors small JSON values into the App Group's UserDefaults so
@@ -56,22 +57,9 @@ public class SharedDefaultsPlugin: CAPPlugin, CAPBridgedPlugin {
         call.resolve(["value": value as Any])
     }
 
-    /// Asks WidgetKit to refresh all timelines for our widget kinds.
-    /// Safe no-op on older iOS.
+    /// Asks WidgetKit to refresh all timelines.
     @objc func reloadWidgets(_ call: CAPPluginCall) {
-        if #available(iOS 14.0, *) {
-            #if canImport(WidgetKit)
-            // Note: importing WidgetKit at file scope would force everyone
-            // to link the framework. Keep it inside the conditional.
-            // We dispatch on main since reloadAllTimelines may post UI work.
-            DispatchQueue.main.async {
-                NotificationCenter.default.post(
-                    name: Notification.Name("TimePassedReloadAllWidgets"),
-                    object: nil
-                )
-            }
-            #endif
-        }
+        DispatchQueue.main.async { WidgetCenter.shared.reloadAllTimelines() }
         call.resolve(["ok": true])
     }
 }

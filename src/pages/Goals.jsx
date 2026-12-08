@@ -20,6 +20,16 @@ import { useThemeMode } from "@/theme/ThemeProvider";
 import useGoals, { goalPct, daysLeft, goalPace, MILESTONES } from "@/hooks/useGoals";
 import { renderGoalCard, CARD_SIZE } from "@/lib/featureCardRenderers";
 
+// One-tap starters (New Year's resolutions); each fills the form, user can edit.
+const GOAL_TEMPLATES = [
+  { emoji: "📚", title: "Read 24 books", type: "count", target: 24, unit: "books" },
+  { emoji: "🏃", title: "Run 500 km", type: "count", target: 500, unit: "km" },
+  { emoji: "🏋️", title: "Work out 150 times", type: "count", target: 150, unit: "workouts" },
+  { emoji: "💰", title: "Build an emergency fund", type: "percent" },
+  { emoji: "🧘", title: "Meditate 100 days", type: "count", target: 100, unit: "days" },
+  { emoji: "🌍", title: "Learn a new language", type: "percent" },
+];
+
 const GOAL_EMOJIS = ["🎯", "📚", "🏃", "💪", "💰", "🧘", "✏️", "🎸", "🌱", "✈️"];
 
 // Tiny progress-over-time line built from the goal's log.
@@ -368,6 +378,35 @@ export default function Goals() {
             textAlign: "left",
           }}
         >
+          {!title && (
+            <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+              {GOAL_TEMPLATES.map((t) => (
+                <button
+                  key={t.title}
+                  onClick={() => {
+                    setTitle(t.title);
+                    setEmoji(t.emoji);
+                    setType(t.type);
+                    setTarget(t.target ? String(t.target) : "");
+                    setUnit(t.unit || "");
+                    // December → resolutions are for next year
+                    setTargetDate(dayjs().add(dayjs().month() === 11 ? 1 : 0, "year").endOf("year"));
+                  }}
+                  style={{
+                    padding: "0.4rem 0.75rem",
+                    borderRadius: 999,
+                    border: "1px solid rgba(127,127,127,0.3)",
+                    background: "transparent",
+                    color: theme.palette.text.primary,
+                    fontSize: "0.8rem",
+                    cursor: "pointer",
+                  }}
+                >
+                  {t.emoji} {t.title}
+                </button>
+              ))}
+            </div>
+          )}
           <input
             autoFocus
             value={title}

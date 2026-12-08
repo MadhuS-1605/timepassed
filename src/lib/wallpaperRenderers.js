@@ -677,10 +677,59 @@ export function renderGoalDots(ctx, opts) {
   drawFooter(ctx, width, height, palette, "wallpaper_goal");
 }
 
+// Minimal year wallpapers: one big number + a progress bar, kept below the
+// lock-screen clock. kind = "percent" (94.3%) | "days" (342 days completed).
+function renderYearStat(ctx, opts, kind) {
+  const {
+    width = WALLPAPER_WIDTH,
+    height = WALLPAPER_HEIGHT,
+    theme = "dark",
+    accent = "#22c55e",
+    now = new Date(),
+  } = opts;
+  const palette = themePalette(theme);
+  paintBackground(ctx, width, height, palette, accent);
+
+  const year = now.getFullYear();
+  const start = new Date(year, 0, 1);
+  const end = new Date(year + 1, 0, 1);
+  const totalDays = Math.round((end - start) / 86400000);
+  const daysDone = Math.floor((now - start) / 86400000);
+  const frac = (now - start) / (end - start);
+  const cy = height * 0.55;
+
+  const big = kind === "days" ? String(daysDone) : `${(frac * 100).toFixed(1)}%`;
+  const label = kind === "days" ? `DAYS COMPLETED IN ${year}` : `OF ${year} IS DONE`;
+  drawText(ctx, big, width / 2, cy, { size: kind === "days" ? 340 : 260, weight: 800, color: accent });
+  drawText(ctx, label, width / 2, cy + 90, {
+    size: 40, weight: 600, color: palette.textSecondary, letterSpacing: 10,
+  });
+
+  const barW = width - 280;
+  const barX = (width - barW) / 2;
+  const barY = cy + 170;
+  ctx.fillStyle = palette.emptyDot;
+  drawRoundedRect(ctx, barX, barY, barW, 22, 11);
+  ctx.fill();
+  ctx.fillStyle = accent;
+  drawRoundedRect(ctx, barX, barY, Math.max(22, barW * frac), 22, 11);
+  ctx.fill();
+
+  drawText(ctx, `${totalDays - daysDone} DAYS LEFT`, width / 2, barY + 110, {
+    size: 34, weight: 500, color: palette.textSecondary, letterSpacing: 6,
+  });
+  drawFooter(ctx, width, height, palette, `wallpaper_${kind}`);
+}
+
+export const renderYearPercent = (ctx, opts) => renderYearStat(ctx, opts, "percent");
+export const renderYearDays = (ctx, opts) => renderYearStat(ctx, opts, "days");
+
 export const RENDERERS = {
   year: { label: "Year", render: renderYearDots },
   life: { label: "Life", render: renderLifeDots },
   day: { label: "Day", render: renderDayDots },
   goal: { label: "Goal", render: renderGoalDots },
   pulse: { label: "Pulse", render: renderPulseCard },
+  percent: { label: "Percent", render: renderYearPercent },
+  days: { label: "Days", render: renderYearDays },
 };

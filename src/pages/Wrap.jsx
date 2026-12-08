@@ -152,7 +152,10 @@ function Wrap() {
   const theme = useTheme();
   const { mode } = useThemeMode();
   const currentYear = new Date().getFullYear();
-  const [year, setYear] = useState(currentYear);
+  // In January, default to the year that just ended.
+  const [year, setYear] = useState(
+    new Date().getMonth() === 0 ? currentYear - 1 : currentYear,
+  );
 
   const stats = useMemo(() => aggregateForYear(year), [year]);
 

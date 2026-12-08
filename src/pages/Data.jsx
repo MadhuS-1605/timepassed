@@ -251,7 +251,8 @@ export default function Data() {
       )}
 
       <div style={{ width: "100%", maxWidth: 480, display: "flex", flexDirection: "column", gap: "1rem" }}>
-        {/* Pro status */}
+        {/* Pro status — only when a backend exists; without one there's nothing to buy or sync */}
+        {configured && (
         <div className="card" style={{ padding: "1.1rem", display: "flex", flexDirection: "column", gap: "0.6rem", border: isPro ? `1px solid ${accentColor}66` : undefined }}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
             <Crown size={18} color={accentColor} />
@@ -307,6 +308,7 @@ export default function Data() {
             <div style={{ fontSize: "0.8rem", color: theme.palette.text.secondary }}>Sign in below to unlock Pro.</div>
           )}
         </div>
+        )}
 
         {/* Account + cloud sync (only when a backend is configured) */}
         {configured && (

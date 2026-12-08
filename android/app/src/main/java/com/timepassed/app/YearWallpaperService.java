@@ -108,6 +108,8 @@ public class YearWallpaperService extends WallpaperService {
                 drawLife(canvas, width, height, accent, textPrimary, textSecondary, emptyDot, prefs, unit);
             } else if ("day".equals(template)) {
                 drawDay(canvas, width, height, accent, textPrimary, textSecondary, emptyDot);
+            } else if ("percent".equals(template) || "days".equals(template)) {
+                drawYearStat(canvas, width, height, accent, textSecondary, emptyDot, "days".equals(template));
             } else if ("goal".equals(template)) {
                 drawGoal(canvas, width, height, accent, textPrimary, textSecondary, emptyDot, prefs);
             } else {
@@ -479,6 +481,52 @@ public class YearWallpaperService extends WallpaperService {
             sub.setLetterSpacing(0.4f);
             sub.setTextSize(width * 0.030f);
             canvas.drawText(unitLabel + " TO GO", width / 2f, height * 0.915f, sub);
+        }
+
+        // Minimal year wallpaper: big % done or days completed + progress bar.
+        // Mirrors renderYearStat in src/lib/wallpaperRenderers.js.
+        private void drawYearStat(Canvas canvas, int width, int height,
+                                  int accent, int textSecondary, int emptyDot, boolean days) {
+            Calendar now = Calendar.getInstance();
+            int year = now.get(Calendar.YEAR);
+            Calendar start = Calendar.getInstance();
+            start.set(year, Calendar.JANUARY, 1, 0, 0, 0);
+            Calendar end = Calendar.getInstance();
+            end.set(year + 1, Calendar.JANUARY, 1, 0, 0, 0);
+            long total = end.getTimeInMillis() - start.getTimeInMillis();
+            long passed = now.getTimeInMillis() - start.getTimeInMillis();
+            int totalDays = (int) Math.round(total / 86400000.0);
+            int daysDone = (int) Math.floor(passed / 86400000.0);
+            float frac = (float) passed / total;
+            float cy = height * 0.55f;
+
+            Paint big = new Paint(Paint.ANTI_ALIAS_FLAG);
+            big.setColor(accent);
+            big.setTextAlign(Paint.Align.CENTER);
+            big.setFakeBoldText(true);
+            big.setTextSize(width * (days ? 0.31f : 0.24f));
+            canvas.drawText(days ? String.valueOf(daysDone)
+                    : String.format(Locale.getDefault(), "%.1f%%", frac * 100f),
+                    width / 2f, cy, big);
+
+            Paint label = new Paint(Paint.ANTI_ALIAS_FLAG);
+            label.setColor(textSecondary);
+            label.setTextAlign(Paint.Align.CENTER);
+            label.setLetterSpacing(0.25f);
+            label.setTextSize(width * 0.037f);
+            canvas.drawText(days ? "DAYS COMPLETED IN " + year : "OF " + year + " IS DONE",
+                    width / 2f, cy + width * 0.083f, label);
+
+            float barW = width * 0.74f, barH = width * 0.02f;
+            float barX = (width - barW) / 2f, barY = cy + width * 0.157f;
+            Paint bar = new Paint(Paint.ANTI_ALIAS_FLAG);
+            bar.setColor(emptyDot);
+            canvas.drawRoundRect(barX, barY, barX + barW, barY + barH, barH / 2, barH / 2, bar);
+            bar.setColor(accent);
+            canvas.drawRoundRect(barX, barY, barX + Math.max(barH, barW * frac), barY + barH, barH / 2, barH / 2, bar);
+
+            label.setTextSize(width * 0.031f);
+            canvas.drawText((totalDays - daysDone) + " DAYS LEFT", width / 2f, barY + width * 0.1f, label);
         }
 
         private void drawWordmark(Canvas canvas, int width, int height, int textSecondary) {

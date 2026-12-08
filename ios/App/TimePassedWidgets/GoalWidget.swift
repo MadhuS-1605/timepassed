@@ -90,10 +90,12 @@ struct GoalWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: GoalProvider()) { entry in
             GoalWidgetView(entry: entry)
+                .containerBackground(for: .widget) { WidgetBackground() }
         }
         .configurationDisplayName("Goal Countdown")
         .description("Days until your chosen event.")
         .supportedFamilies([.systemSmall, .systemMedium])
         .containerBackgroundRemovable(false)
+        .contentMarginsDisabled()
     }
 }

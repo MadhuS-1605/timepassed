@@ -17,6 +17,7 @@ import Goals from "./pages/Goals";
 import Memories from "./pages/Memories";
 import Compete from "./pages/Compete";
 import Data from "./pages/Data";
+import Countdown from "./pages/Countdown";
 import Navigation from "./components/Navigation";
 import InstallBanner from "./components/InstallBanner";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -101,6 +102,7 @@ function App() {
             <Route path="/memories" element={<Memories />} />
             <Route path="/compete" element={<Compete />} />
             <Route path="/data" element={<Data />} />
+            <Route path="/c" element={<Countdown />} />
           </Routes>
           <Navigation />
           <DeepLinks />

@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Activity, Flame, ChevronRight, Camera } from "lucide-react";
+import { Activity, Flame, ChevronRight, Camera, Sparkles } from "lucide-react";
 import PageShell from "@/components/PageShell";
 import InviteButton from "@/components/InviteButton";
 import PillButton from "@/components/PillButton";
@@ -144,6 +144,33 @@ function Home() {
         </PillButton>
       }
     >
+      {[11, 0].includes(new Date().getMonth()) && (
+        <Link
+          to="/wrap"
+          className="card"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "0.75rem",
+            width: "100%",
+            maxWidth: 600,
+            marginBottom: "1rem",
+            textDecoration: "none",
+            color: "inherit",
+          }}
+        >
+          <Sparkles size={22} />
+          <div style={{ flex: 1, textAlign: "left" }}>
+            <div style={{ fontWeight: 800 }}>
+              Your {new Date().getFullYear() - (new Date().getMonth() === 0 ? 1 : 0)} Wrapped is ready
+            </div>
+            <div style={{ fontSize: "0.85rem", opacity: 0.7 }}>
+              Streaks, moods, goals: see your year and share it.
+            </div>
+          </div>
+          <ChevronRight size={20} />
+        </Link>
+      )}
       <div className="year-progress card" style={{ fontSize: "2rem" }}>
         <div
           style={{
