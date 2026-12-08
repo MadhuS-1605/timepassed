@@ -26,6 +26,8 @@ import { setSharedDefault, reloadIosWidgets } from "@/hooks/useSharedDefaults";
 
 const TEMPLATE_OPTIONS = [
   { id: "year", label: "Year" },
+  { id: "percent", label: "Percent" },
+  { id: "days", label: "Days" },
   { id: "life", label: "Life" },
   { id: "day", label: "Day" },
   { id: "goal", label: "Goal" },
@@ -268,6 +270,7 @@ function Wallpaper() {
         style={{
           display: "flex",
           gap: "0.5rem",
+          flexWrap: "wrap",
           marginBottom: "1rem",
           width: "100%",
           maxWidth: "600px",
@@ -280,7 +283,7 @@ function Wallpaper() {
               key={opt.id}
               onClick={() => setTemplate(opt.id)}
               style={{
-                flex: 1,
+                flex: "1 1 22%",
                 padding: "0.6rem 0.5rem",
                 borderRadius: "999px",
                 background: active ? "#22c55e" : "transparent",
@@ -786,7 +789,7 @@ function Wallpaper() {
           <ol style={{ margin: 0, paddingLeft: "1.2rem" }}>
             <li>Open <strong>Shortcuts</strong> → <strong>Automation</strong> → <strong>+</strong> → <strong>Time of Day</strong>.</li>
             <li>Pick <strong>12:01 AM</strong>, <strong>Daily</strong>, and <strong>Run Immediately</strong>.</li>
-            <li>Add the action <strong>Get Year Progress Wallpaper</strong> (TimePassed).</li>
+            <li>Add the action <strong>Get Year Progress Wallpaper</strong> (TimePassed) and tap <strong>Style</strong> to pick Dots, Percent done or Days completed.</li>
             <li>Add <strong>Set Wallpaper Photo</strong> → choose <strong>Lock Screen</strong>, and turn off <em>Show Preview</em>.</li>
           </ol>
           <div style={{ marginTop: "0.5rem" }}>

@@ -368,7 +368,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = TimePassedWidgets/TimePassedWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = 52W72B9LSL;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TimePassedWidgets/Info.plist;
@@ -517,7 +517,7 @@
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_ASSET_PATHS = App/public;
 				DEVELOPMENT_TEAM = 52W72B9LSL;
 				INFOPLIST_FILE = App/Info.plist;
@@ -547,7 +547,7 @@
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_ASSET_PATHS = App/public;
 				DEVELOPMENT_TEAM = 52W72B9LSL;
 				INFOPLIST_FILE = App/Info.plist;
@@ -574,7 +574,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = TimePassedWidgets/TimePassedWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = 52W72B9LSL;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TimePassedWidgets/Info.plist;

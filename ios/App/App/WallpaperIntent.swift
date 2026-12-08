@@ -8,13 +8,35 @@ import UniformTypeIdentifiers
 // src/lib/wallpaperRenderers.js. Accent/theme come from the Wallpaper page
 // via the App Group (keys widget_year_accent, wallpaper_theme).
 
+enum WallpaperKind { case dots, percent, days }
+
+@available(iOS 16.0, *)
+enum WallpaperStyle: String, AppEnum {
+    case dots, percent, days
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Wallpaper Style"
+    static var caseDisplayRepresentations: [WallpaperStyle: DisplayRepresentation] = [
+        .dots: "Dots (365-day grid)",
+        .percent: "Percent done",
+        .days: "Days completed",
+    ]
+    var kind: WallpaperKind { self == .percent ? .percent : self == .days ? .days : .dots }
+}
+
 @available(iOS 16.0, *)
 struct YearWallpaperIntent: AppIntent {
     static var title: LocalizedStringResource = "Get Year Progress Wallpaper"
     static var description = IntentDescription("Today's TimePassed year-progress wallpaper, sized for this iPhone.")
 
+    @Parameter(title: "Style", default: .dots)
+    var style: WallpaperStyle
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Get \(\.$style) year wallpaper")
+    }
+
     func perform() async throws -> some IntentResult & ReturnsValue<IntentFile> {
-        let data = await MainActor.run { YearWallpaper.png() }
+        let kind = style.kind
+        let data = await MainActor.run { YearWallpaper.png(kind: kind) }
         return .result(value: IntentFile(data: data, filename: "TimePassed-Year.png", type: .png))
     }
 }
@@ -48,7 +70,7 @@ enum YearWallpaper {
     }
 
     @MainActor
-    static func png(now: Date = Date()) -> Data {
+    static func png(kind: WallpaperKind = .dots, now: Date = Date()) -> Data {
         let accent = color(unquote(defaults()?.string(forKey: "widget_year_accent")) ?? "#22c55e")
         let light = unquote(defaults()?.string(forKey: "wallpaper_theme")) == "light"
         let bg = light ? UIColor(red: 0.973, green: 0.98, blue: 0.988, alpha: 1) : UIColor(white: 0.02, alpha: 1)
@@ -85,6 +107,24 @@ enum YearWallpaper {
                 let a = NSAttributedString(string: str, attributes: attrs)
                 let sz = a.size()
                 a.draw(at: CGPoint(x: (w - sz.width) / 2, y: y - sz.height))
+            }
+
+            if kind != .dots {
+                // Big number + bar, below the lock-screen clock (mirrors renderYearStat).
+                let cy = h * 0.55
+                let daysDone = dayOfYear - 1
+                let big = kind == .days ? "\(daysDone)" : String(format: "%.1f%%", pct)
+                text(big, y: cy, size: kind == .days ? 340 : 260, weight: .heavy, color: accent)
+                text(kind == .days ? "DAYS COMPLETED IN \(year)" : "OF \(year) IS DONE",
+                     y: cy + 90 * s, size: 40, weight: .semibold, color: secondary, kern: 10)
+                let barW = w - 280 * s, barH = 22 * s, barX = (w - barW) / 2, barY = cy + 150 * s
+                empty.setFill()
+                UIBezierPath(roundedRect: CGRect(x: barX, y: barY, width: barW, height: barH), cornerRadius: barH / 2).fill()
+                accent.setFill()
+                UIBezierPath(roundedRect: CGRect(x: barX, y: barY, width: max(barH, barW * CGFloat(pct / 100)), height: barH),
+                             cornerRadius: barH / 2).fill()
+                text("\(total - daysDone) DAYS LEFT", y: barY + 110 * s, size: 34, weight: .medium, color: secondary, kern: 6)
+                return
             }
 
             // Top ~25% stays clear for the lock-screen clock.
