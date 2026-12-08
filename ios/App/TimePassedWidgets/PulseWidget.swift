@@ -110,10 +110,12 @@ struct PulseWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: PulseProvider()) { entry in
             PulseWidgetView(entry: entry)
+                .containerBackground(for: .widget) { WidgetBackground() }
         }
         .configurationDisplayName("Daily Pulse")
         .description("Today's mood, streak, and year %.")
         .supportedFamilies([.systemSmall])
         .containerBackgroundRemovable(false)
+        .contentMarginsDisabled()
     }
 }

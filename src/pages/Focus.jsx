@@ -12,6 +12,7 @@ import {
 import useNotificationSound from "@/hooks/useNotificationSound";
 import { useNativeNotifications } from "@/hooks/useNativeNotifications";
 import PageShell from "@/components/PageShell";
+import { startFocusActivity, endFocusActivity } from "@/lib/liveActivity";
 import { useThemeMode } from "@/theme/ThemeProvider";
 import { useTheme } from "@mui/material/styles";
 
@@ -222,6 +223,18 @@ function Focus() {
 
     setIsActive(!isActive);
   };
+
+  // Lock-screen Live Activity mirrors the running timer (iOS only).
+  const timeLeftRef = useRef(timeLeft);
+  timeLeftRef.current = timeLeft;
+  useEffect(() => {
+    if (isActive) {
+      const label = { focus: "Focus", short: "Short break", long: "Long break" }[timerMode] || "Timer";
+      startFocusActivity(label, new Date(Date.now() + timeLeftRef.current * 1000));
+    } else {
+      endFocusActivity();
+    }
+  }, [isActive, timerMode]);
 
   const resetTimer = () => {
     setIsActive(false);

@@ -68,7 +68,7 @@ TimePassed: Year & Life
 
 **Short description** (80 char max — indexed, shown in listings):
 ```
-Year & life progress, mood, focus & habit tracker with live wallpapers.
+Countdown, habit & goal tracker with year progress widgets & live wallpapers.
 ```
 
 **Full description** (4000 char — repeat priority keywords 3–5× naturally; the
@@ -84,11 +84,17 @@ Watch the year tick by in real time with a live year progress bar and a 365-dot 
 ★ DAILY PULSE — MOOD TRACKER
 A five-second daily mood and energy check-in. A year-long heatmap and streaks turn small daily moments into one beautiful picture of your year.
 
+★ COUNTDOWNS — DAYS UNTIL ANYTHING
+Count down to trips, birthdays, exams and launches. Share any countdown as a link: friends see it tick live, no app needed.
+
+★ GOAL TRACKER
+Set yearly goals and New Year's resolutions (read 24 books, run 500 km), log progress, and watch them fill up.
+
 ★ FOCUS TIMER
 A Pomodoro and custom focus timer that automatically tracks your focused minutes, day by day.
 
 ★ HABIT TRACKER
-A simple daily habit tracker that builds streaks that stick.
+A simple daily habit tracker with evening reminders so you never break a streak.
 
 ★ LIVE WALLPAPERS & WIDGETS
 Turn your progress into live phone wallpapers and home-screen widgets, so your year is with you all day.
@@ -99,7 +105,7 @@ A shareable, year-in-review recap of your moods, focus hours, and habits.
 ★ PRIVATE BY DESIGN
 Your data never leaves your device. No account required.
 
-Whether you want a year progress bar, a life calendar, a mood tracker, a focus timer, or a habit tracker — TimePassed brings them together in one calm, beautiful app.
+Whether you want a countdown widget, a year progress bar, a life calendar, a goal tracker, a mood tracker, a focus timer, or a habit tracker — TimePassed brings them together in one calm, beautiful app.
 
 Make your time visible. Download TimePassed today.
 ```

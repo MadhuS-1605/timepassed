@@ -5,12 +5,21 @@ import { Preferences } from "@capacitor/preferences";
 import { Capacitor } from "@capacitor/core";
 import PageShell from "@/components/PageShell";
 import useStoredState from "@/hooks/useStoredState";
+import { useNativeNotifications } from "@/hooks/useNativeNotifications";
+import { maybeAskForReview } from "@/lib/review";
+import { computeStreak, FREEZE_EVERY_DAYS } from "@/lib/streak";
+import { setSharedDefault, reloadIosWidgets } from "@/hooks/useSharedDefaults";
+
+const REMINDER_IDS = [91001, 91002, 91003];
+const REMINDER_HOUR = 20; // 8:30 PM local
+const STREAK_MILESTONES = [7, 30, 100];
 
 function Habits() {
   const theme = useTheme();
   const [habits, setHabits] = useStoredState("habits", []);
   const [newHabit, setNewHabit] = useState("");
   const [isAdding, setIsAdding] = useState(false);
+  const { scheduleNotification, cancelNotifications } = useNativeNotifications();
 
   // Mirror habits to Capacitor Preferences for the home-screen widget
   useEffect(() => {
@@ -19,7 +28,53 @@ function Habits() {
       key: "widget_habits",
       value: JSON.stringify(habits),
     }).catch((e) => console.error("Widget Save Error", e));
+    setSharedDefault("widget_habits", JSON.stringify(habits)).then(reloadIosWidgets);
   }, [habits]);
+
+  // Streaks are derived from completedDates (with the weekly freeze), so a
+  // missed day actually breaks them. Re-derive on open; stale counters from
+  // older versions get corrected here too.
+  useEffect(() => {
+    setHabits((prev) => {
+      const next = prev.map((h) => {
+        const { streak } = computeStreak(h.completedDates);
+        return streak === h.streak ? h : { ...h, streak };
+      });
+      return next.some((h, i) => h !== prev[i]) ? next : prev;
+    });
+  }, [setHabits]);
+
+  // Evening "don't break your streak" nudge for the next 3 days. Today's is
+  // skipped once every habit is done. Rescheduled on every change, so a user
+  // who keeps opening the app always has the next nudges queued.
+  // ponytail: 3-day window; users who vanish longer stop getting nudges (fine).
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    (async () => {
+      await cancelNotifications(REMINDER_IDS);
+      if (!habits.length) return;
+      const today = new Date().toISOString().split("T")[0];
+      const left = habits.filter(
+        (h) => !(h.completedDates || []).includes(today),
+      ).length;
+      const best = Math.max(0, ...habits.map((h) => h.streak || 0));
+      REMINDER_IDS.forEach((id, i) => {
+        if (i === 0 && left === 0) return;
+        const at = new Date();
+        at.setDate(at.getDate() + i);
+        at.setHours(REMINDER_HOUR, 30, 0, 0);
+        scheduleNotification({
+          id,
+          title: best > 1 ? `Keep your ${best}-day streak 🔥` : "Habit check-in 🔥",
+          body:
+            i === 0
+              ? `${left} habit${left === 1 ? "" : "s"} left today. Tick them off before midnight.`
+              : "Tick off today's habits before midnight.",
+          scheduleAt: at,
+        });
+      });
+    })();
+  }, [habits, scheduleNotification, cancelNotifications]);
 
   const handleAddHabit = () => {
     if (!newHabit.trim()) return;
@@ -87,15 +142,14 @@ function Habits() {
         if (h.id !== id) return h;
 
         const isCompletedToday = h.completedDates.includes(today);
-        let newCompletedDates;
-        let newStreak = h.streak;
-
-        if (isCompletedToday) {
-          newCompletedDates = h.completedDates.filter((d) => d !== today);
-          newStreak = Math.max(0, newStreak - 1);
-        } else {
-          newCompletedDates = [...h.completedDates, today];
-          newStreak = newStreak + 1;
+        const newCompletedDates = isCompletedToday
+          ? h.completedDates.filter((d) => d !== today)
+          : [...h.completedDates, today];
+        const newStreak = computeStreak(newCompletedDates, today).streak;
+        if (!isCompletedToday) {
+          if (STREAK_MILESTONES.includes(newStreak)) {
+            maybeAskForReview(`habit_streak_${newStreak}`);
+          }
         }
 
         return {
@@ -357,9 +411,18 @@ function Habits() {
           </div>
         )}
 
+        {habits.length > 0 && (
+          <div style={{ fontSize: "0.8rem", color: theme.palette.text.secondary, textAlign: "center" }}>
+            🧊 Missed a day? One streak freeze every {FREEZE_EVERY_DAYS} days keeps your streak alive automatically.
+          </div>
+        )}
         {habits.map((habit) => {
           const today = getToday();
           const isDone = habit.completedDates.includes(today);
+          // Show the freeze badge when it saved the streak in the last 2 days.
+          const lastFreeze = computeStreak(habit.completedDates, today).frozen[0];
+          const freezeSaved =
+            lastFreeze && Date.parse(today) - Date.parse(lastFreeze) <= 2 * 86400000;
 
           return (
             <div
@@ -405,6 +468,11 @@ function Habits() {
                 >
                   {habit.name}
                 </div>
+                {freezeSaved && (
+                  <div style={{ fontSize: "0.75rem", color: "#38bdf8", marginTop: 2 }}>
+                    🧊 Streak freeze saved your streak
+                  </div>
+                )}
               </div>
 
               <div

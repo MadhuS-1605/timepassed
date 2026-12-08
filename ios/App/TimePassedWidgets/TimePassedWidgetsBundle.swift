@@ -9,5 +9,9 @@ struct TimePassedWidgetsBundle: WidgetBundle {
         LifeWidget()
         PulseWidget()
         GoalWidget()
+        CountdownWidget()
+        HabitsWidget()
+        YearLockWidget()
+        FocusLiveActivity()
     }
 }

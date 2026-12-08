@@ -20,6 +20,7 @@
     "@capacitor/local-notifications": "^8.0.0",
     "@capacitor/preferences": "^8.0.0",
     "@capacitor/share": "^8.0.1",
+    "@capawesome/capacitor-app-review": "^8.1.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/material": "^7.3.6",
@@ -55,8 +56,7 @@
     },
     "patchedDependencies": {
       "@capacitor/preferences": "patches/@capacitor__preferences.patch",
-      "@capacitor/android": "patches/@capacitor__android.patch",
-      "@capacitor/local-notifications": "patches/@capacitor__local-notifications.patch"
+      "@capacitor/android": "patches/@capacitor__android.patch"
     }
   }
 }

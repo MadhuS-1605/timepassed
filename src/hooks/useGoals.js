@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { maybeAskForReview } from "@/lib/review";
 import useStoredState from "./useStoredState";
 import { trackEvent } from "@/lib/analytics";
 
@@ -111,6 +112,7 @@ export default function useGoals() {
           if (afterPct >= 100 && !updated.completedAt) {
             updated.completedAt = new Date().toISOString();
             trackEvent("goal_completed", { type: g.type });
+            maybeAskForReview("goal_completed"); // throttled; safe if run twice
           } else if (afterPct < 100) {
             updated.completedAt = null;
           }

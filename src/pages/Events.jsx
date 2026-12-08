@@ -7,7 +7,11 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
-import { Trash2, Plus, Calendar as CalendarIcon } from "lucide-react";
+import { Trash2, Plus, Share2, Calendar as CalendarIcon } from "lucide-react";
+import { shareUrl } from "@/lib/shareLink";
+import { trackEvent } from "@/lib/analytics";
+import { countdownUrl } from "@/pages/Countdown";
+import { setSharedDefault, reloadIosWidgets } from "@/hooks/useSharedDefaults";
 import { Preferences } from "@capacitor/preferences";
 import { Capacitor } from "@capacitor/core";
 import useNotificationSound from "@/hooks/useNotificationSound";
@@ -78,6 +82,7 @@ function Events() {
       key: "widget_events",
       value: JSON.stringify(events),
     }).catch((e) => console.error("Widget Save Error", e));
+    setSharedDefault("widget_events", JSON.stringify(events)).then(reloadIosWidgets);
   }, [events]);
 
   const handleAddEvent = () => {
@@ -248,6 +253,30 @@ function Events() {
               style={{ position: "relative" }}
             >
               <button
+                aria-label="Share countdown"
+                onClick={() => {
+                  trackEvent("countdown_link_shared");
+                  shareUrl({
+                    title: event.title,
+                    text: `Countdown to ${event.title} ⏳`,
+                    url: countdownUrl(event.title, event.date),
+                  });
+                }}
+                style={{
+                  position: "absolute",
+                  top: "1rem",
+                  right: "3rem",
+                  background: "transparent",
+                  border: "none",
+                  color: theme.palette.text.secondary,
+                  cursor: "pointer",
+                  opacity: 0.6,
+                }}
+              >
+                <Share2 size={16} />
+              </button>
+              <button
+                aria-label="Delete event"
                 onClick={() => handleDeleteEvent(event.id)}
                 style={{
                   position: "absolute",
@@ -267,7 +296,7 @@ function Events() {
                 style={{
                   margin: "0 0 0.5rem 0",
                   fontSize: "1.2rem",
-                  paddingRight: "2rem",
+                  paddingRight: "4rem",
                 }}
               >
                 {event.title}

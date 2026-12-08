@@ -22,6 +22,7 @@ import {
 import { saveImage, shareImage } from "@/lib/saveImage";
 import { trackEvent } from "@/lib/analytics";
 import useStoredState from "@/hooks/useStoredState";
+import { setSharedDefault, reloadIosWidgets } from "@/hooks/useSharedDefaults";
 
 const TEMPLATE_OPTIONS = [
   { id: "year", label: "Year" },
@@ -57,8 +58,18 @@ function Wallpaper() {
   const { supported: liveSupported, setLive } = useLiveWallpaper();
 
   const [template, setTemplate] = useState("year");
-  const [accentId, setAccentId] = useState("green");
-  const [wallpaperTheme, setWallpaperTheme] = useState(mode);
+  const [accentId, setAccentId] = useStoredState("wallpaper_accent_id", "green");
+  const [wallpaperTheme, setWallpaperTheme] = useStoredState("wallpaper_theme", mode);
+
+  // The iOS Shortcuts wallpaper action + widgets draw with these (no-op elsewhere).
+  useEffect(() => {
+    const color = ACCENTS.find((a) => a.id === accentId)?.color;
+    if (!color) return;
+    Promise.all([
+      setSharedDefault("widget_year_accent", color),
+      setSharedDefault("wallpaper_theme", wallpaperTheme),
+    ]).then(reloadIosWidgets);
+  }, [accentId, wallpaperTheme]);
   const [lifeUnit, setLifeUnit] = useStoredState(
     "wallpaper_life_unit",
     "weeks",
@@ -769,21 +780,36 @@ function Wallpaper() {
           >
             On iPhone
           </div>
-          <div>
-            iOS doesn&apos;t allow third-party live wallpapers. Tap{" "}
-            <strong>Share</strong> → <strong>Save Image</strong> → open{" "}
-            <strong>Settings &gt; Wallpaper</strong> → choose the saved photo.
+          <div style={{ fontWeight: 700, color: theme.palette.text.primary, marginBottom: "0.4rem" }}>
+            Auto-updating year wallpaper (once, 1 minute):
           </div>
+          <ol style={{ margin: 0, paddingLeft: "1.2rem" }}>
+            <li>Open <strong>Shortcuts</strong> → <strong>Automation</strong> → <strong>+</strong> → <strong>Time of Day</strong>.</li>
+            <li>Pick <strong>12:01 AM</strong>, <strong>Daily</strong>, and <strong>Run Immediately</strong>.</li>
+            <li>Add the action <strong>Get Year Progress Wallpaper</strong> (TimePassed).</li>
+            <li>Add <strong>Set Wallpaper Photo</strong> → choose <strong>Lock Screen</strong>, and turn off <em>Show Preview</em>.</li>
+          </ol>
           <div style={{ marginTop: "0.5rem" }}>
-            <strong>Tip:</strong> create a Shortcut: <em>Open URL</em>{" "}
-            <code style={{
-              padding: "0 4px",
-              background: "rgba(127,127,127,0.15)",
-              borderRadius: 4,
-            }}>
-              timepassed://wallpaper
-            </code>{" "}
-            on a weekly Personal Automation to nudge you to refresh.
+            Your lock screen now fills in a new dot every day, in the accent and theme picked above.
+          </div>
+          <button
+            onClick={() => { window.location.href = "shortcuts://"; }}
+            style={{
+              marginTop: "0.75rem",
+              padding: "0.6rem 1rem",
+              borderRadius: 999,
+              border: "1px solid rgba(127,127,127,0.35)",
+              background: "transparent",
+              color: theme.palette.text.primary,
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            Open Shortcuts
+          </button>
+          <div style={{ marginTop: "0.75rem" }}>
+            Other styles (Life, Goal, Pulse): tap <strong>Share</strong> → <strong>Save Image</strong> →{" "}
+            <strong>Settings &gt; Wallpaper</strong>.
           </div>
         </div>
       )}

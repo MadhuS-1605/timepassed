@@ -1,3 +1,13 @@
 allowBuilds:
   esbuild: true
   sharp: false
+# pnpm 11+ only reads these from here (package.json "pnpm" field is ignored).
+overrides:
+  sharp: 0.33.5
+  # Pinned: patches/@capacitor__android.patch targets 8.5.0 (what 1.7.1 shipped)
+  "@capacitor/core": 8.5.0
+  "@capacitor/android": 8.5.0
+  "@capacitor/ios": 8.5.0
+patchedDependencies:
+  "@capacitor/preferences": patches/@capacitor__preferences.patch
+  "@capacitor/android": patches/@capacitor__android.patch

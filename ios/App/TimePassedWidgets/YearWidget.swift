@@ -78,10 +78,12 @@ struct YearWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: YearProvider()) { entry in
             YearWidgetView(entry: entry)
+                .containerBackground(for: .widget) { WidgetBackground() }
         }
         .configurationDisplayName("Year Progress")
         .description("How much of the year has passed.")
         .supportedFamilies([.systemSmall, .systemMedium])
         .containerBackgroundRemovable(false)
+        .contentMarginsDisabled()
     }
 }

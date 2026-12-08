@@ -100,10 +100,12 @@ struct LifeWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: LifeProvider()) { entry in
             LifeWidgetView(entry: entry)
+                .containerBackground(for: .widget) { WidgetBackground() }
         }
         .configurationDisplayName("Life Calendar")
         .description("Your life in weeks. Memento mori.")
         .supportedFamilies([.systemMedium, .systemLarge])
         .containerBackgroundRemovable(false)
+        .contentMarginsDisabled()
     }
 }
