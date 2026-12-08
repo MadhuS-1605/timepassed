@@ -25,7 +25,7 @@ enum WallpaperStyle: String, AppEnum {
 @available(iOS 16.0, *)
 struct YearWallpaperIntent: AppIntent {
     static var title: LocalizedStringResource = "Get Year Progress Wallpaper"
-    static var description = IntentDescription("Today's TimePassed year-progress wallpaper, sized for this iPhone.")
+    static var description = IntentDescription("Today's TimePassed year-progress wallpaper, sized to fit your screen.")
 
     @Parameter(title: "Style", default: .dots)
     var style: WallpaperStyle
